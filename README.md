@@ -57,10 +57,16 @@ python ask.py --provider gemini
 Generated SQL is checked before it runs: one SELECT only, known tables only,
 and it runs as a read-only user. Test the checks with `pytest`.
 
+## How clarification works
+
+1. The model returns `ready`, `needs_clarification` or `cannot_answer`.
+2. If unclear, you pick an option or type your own answer (at most two rounds).
+3. If a query fails, the error goes back to the model to fix (at most two times).
+
 ## Progress (5-day build)
 
 - [x] Day 1: schema, seed data, read-only role
 - [x] Day 2: schema reader and Gemini, Groq, OpenAI provider layer
 - [x] Day 3: structured outputs, text-to-SQL prompt, safe execution
-- [ ] Day 4: clarification engine and automatic error fixing
+- [x] Day 4: clarification engine and automatic error fixing
 - [ ] Day 5: web UI, evaluation, tests and polish

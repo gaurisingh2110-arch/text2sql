@@ -6,7 +6,8 @@
 import argparse
 
 from app import llm
-from app.engine import ask
+from app.engine import Result, ask
+from app.models import Clarification
 
 
 def print_table(columns: list[str], rows: list[tuple]) -> None:
@@ -19,6 +20,31 @@ def print_table(columns: list[str], rows: list[tuple]) -> None:
     print("-+-".join("-" * w for w in widths))
     for row in cells:
         print(" | ".join(v.ljust(w) for v, w in zip(row, widths)))
+
+
+def get_reply(item: Clarification) -> str:
+    """Show the options. The user types a number or their own answer."""
+    print(f"\n? {item.question}")
+    for number, option in enumerate(item.options, 1):
+        print(f"  {number}. {option}")
+    while True:
+        reply = input("Your choice> ").strip()
+        if reply.isdigit() and 1 <= int(reply) <= len(item.options):
+            return item.options[int(reply) - 1]
+        if reply and not reply.isdigit():
+            return reply
+        print("Type one of the numbers, or your own answer.")
+
+
+def converse(question: str, provider: str) -> Result:
+    answers: list[tuple[str, str]] = []
+    rounds = 0
+    while True:
+        result = ask(question, provider, answers, rounds)
+        if result.answer.status != "needs_clarification" or rounds > 2:
+            return result
+        answers += [(item.question, get_reply(item)) for item in result.answer.clarifications]
+        rounds += 1
 
 
 def main() -> None:
@@ -34,7 +60,7 @@ def main() -> None:
         if not question:
             continue
         try:
-            result = ask(question, provider)
+            result = converse(question, provider)
         except Exception as error:
             print(f"Error: {type(error).__name__}: {str(error)[:300]}")
             continue
@@ -43,7 +69,9 @@ def main() -> None:
         print(f"\n{answer.explanation}")
         for assumption in answer.assumptions:
             print(f"  assumed: {assumption}")
-        if answer.can_answer:
+        if result.fixes:
+            print(f"  (the query was corrected {result.fixes} time(s))")
+        if answer.status == "ready":
             print(f"\nSQL:\n{answer.sql}\n")
             print_table(result.columns, result.rows)
 
