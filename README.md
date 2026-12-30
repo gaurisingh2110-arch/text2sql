@@ -47,10 +47,20 @@ Add your API keys to `.env`, then run:
 python scripts/check_day2.py
 ```
 
+## Ask a question
+
+```bash
+python ask.py                     # Groq
+python ask.py --provider gemini
+```
+
+Generated SQL is checked before it runs: one SELECT only, known tables only,
+and it runs as a read-only user. Test the checks with `pytest`.
+
 ## Progress (5-day build)
 
 - [x] Day 1: schema, seed data, read-only role
 - [x] Day 2: schema reader and Gemini, Groq, OpenAI provider layer
-- [ ] Day 3: structured outputs, text-to-SQL prompt, safe execution
+- [x] Day 3: structured outputs, text-to-SQL prompt, safe execution
 - [ ] Day 4: clarification engine and automatic error fixing
 - [ ] Day 5: web UI, evaluation, tests and polish
